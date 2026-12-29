@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17191d">
+<title>Interactive Math Lab — Производная</title>
+<style>
+:root{color-scheme:dark;--bg:#111316;--panel:#1b1e23;--panel2:#22262c;--line:#343941;--text:#edf0f3;--muted:#a5adb8;--orange:#ff8748;--yellow:#f4ce58;--blue:#77b7ff;--green:#80d6ad}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:1120px;margin:auto;padding:24px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-weight:750;letter-spacing:.02em}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:0 0 8px} .intro{color:var(--muted);margin:0 0 22px;max-width:720px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.graph-head,.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.graph-head strong,.panel-head strong{font-size:15px}.hint{font-size:12px;color:var(--muted)}
+.graph-wrap{padding:10px 12px 14px}.graph{display:block;width:100%;height:auto;min-height:260px;touch-action:pan-y}.legend{display:flex;flex-wrap:wrap;gap:14px;padding:0 8px 8px;color:var(--muted);font-size:12px}.key{display:inline-flex;align-items:center;gap:6px}.swatch{width:18px;height:3px;border-radius:4px;background:var(--orange)}.swatch.curve{background:#e8e9eb}.swatch.tangent{background:var(--orange)}.swatch.delta{background:var(--yellow)}
+.controls{padding:16px 18px;display:grid;gap:17px}.field{display:grid;gap:8px}.fieldtop{display:flex;justify-content:space-between;align-items:center;gap:12px}.field label{font-weight:650}.value{font-variant-numeric:tabular-nums;color:var(--orange);font-weight:700}.range{width:100%;accent-color:var(--orange)}select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);font:inherit}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 18px}.metric{background:var(--panel2);border-radius:12px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.metric strong{font-size:19px;font-variant-numeric:tabular-nums}
+.explain{margin-top:16px;padding:18px}.formula{font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,3vw,30px);text-align:center;padding:18px 8px;color:#fff}.fraction{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.25}.fraction .num{border-bottom:1px solid #fff;padding:0 8px 5px}.fraction .den{padding-top:4px}.equation{background:var(--panel2);border-radius:12px;padding:14px 16px;margin-top:8px}.equation p{margin:5px 0;color:var(--muted)}.equation b{color:var(--text)}.note{color:var(--muted);font-size:13px;margin:12px 0 0}.status{color:var(--green);font-weight:650}.footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}button:hover{border-color:#68717d}
+@media(max-width:760px){.app{padding:18px 12px 32px}.layout{grid-template-columns:1fr}.graph-wrap{padding:6px}.graph{min-height:230px}.top{align-items:flex-start}.metrics{padding-top:0}.explain{padding:14px}.hint{max-width:120px;text-align:right}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top"><div class="brand">INTERACTIVE MATH LAB</div><div class="tag">Математический анализ · 01</div></div>
+  <h1>Производная и касательная</h1>
+  <p class="intro">Исследуй, как секущая превращается в касательную при уменьшении приращения аргумента h. Меняй функцию, точку a и величину h.</p>
+  <section class="layout">
+    <div class="panel">
+      <div class="graph-head"><strong>График функции</strong><span class="hint">Схема обновляется автоматически</span></div>
+      <div class="graph-wrap">
+        <svg id="plot" class="graph" viewBox="0 0 720 430" role="img" aria-label="График функции, секущая и касательная">
+          <defs><clipPath id="clip"><rect x="58" y="24" width="630" height="360"/></clipPath></defs>
+          <g id="grid"></g><g id="axes"></g>
+          <g clip-path="url(#clip)">
+            <path id="curve" fill="none" stroke="#e8e9eb" stroke-width="4" stroke-linecap="round"/>
+            <path id="secant" fill="none" stroke="#ff8748" stroke-width="3.5"/>
+            <path id="tangent" fill="none" stroke="#f4ce58" stroke-width="3" stroke-dasharray="10 8"/>
+          </g>
+          <g id="markers"></g>
+          <g id="labels" font-family="system-ui,sans-serif" font-size="13" fill="#c6cbd2"></g>
+        </svg>
+        <div class="legend">
+          <span class="key"><i class="swatch curve"></i> f(x)</span>
+          <span class="key"><i class="swatch tangent"></i> касательная</span>
+          <span class="key"><i class="swatch"></i> секущая</span>
+          <span class="key"><i class="swatch delta"></i> приращения</span>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><strong>Параметры</strong><button id="reset" type="button">Сбросить</button></div>
+      <div class="controls">
+        <div class="field"><label for="fn">Функция</label><select id="fn">
+          <option value="square">f(x) = x²</option>
+          <option value="cubic">f(x) = x³ − x</option>
+          <option value="sin">f(x) = sin(x)</option>
+          <option value="exp">f(x) = eˣ</option>
+        </select></div>
+        <div class="field"><div class="fieldtop"><label for="a">Точка a</label><output class="value" id="aOut">1.00</output></div><input class="range" id="a" type="range" min="-2" max="2" step="0.05" value="1"></div>
+        <div class="field"><div class="fieldtop"><label for="h">Приращение h</label><output class="value" id="hOut">2.00</output></div><input class="range" id="h" type="range" min="0.05" max="3" step="0.05" value="2"></div>
+        <div class="hint">h всегда положительно в этой демонстрации. Уменьшай его, чтобы приблизить точку a + h к a.</div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>Наклон секущей</span><strong id="secVal">—</strong></div>
+        <div class="metric"><span>Производная f′(a)</span><strong id="derVal">—</strong></div>
+        <div class="metric"><span>Разница наклонов</span><strong id="errVal">—</strong></div>
+        <div class="metric"><span>f(a + h) − f(a)</span><strong id="deltaVal">—</strong></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel explain">
+    <div class="panel-head" style="padding:0 0 12px"><strong>Математическая идея</strong><span class="status" id="status">Секущая и касательная</span></div>
+    <div class="formula">f′(a) = lim<sub>h→0</sub> <span class="fraction"><span class="num">f(a + h) − f(a)</span><span class="den">h</span></span></div>
+    <div class="equation">
+      <p><b>Секущая:</b> её наклон равен отношению приращения функции к приращению аргумента.</p>
+      <p id="calcLine">Подставь значения параметров, чтобы увидеть расчёт.</p>
+      <p><b>Касательная:</b> предельное положение секущей, когда h стремится к нулю.</p>
+    </div>
+    <p class="note">В этой модели производная вычисляется аналитически для выбранной функции, а наклон секущей — по определению через конечное h. Разница между ними показывает погрешность приближения.</p>
+  </section>
+  <div class="footer">Interactive Math Lab · Локальная HTML-версия · Без регистрации</div>
+</main>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const state={fn:"square",a:1,h:2};
+ const funcs={
+  square:{f:x=>x*x,d:x=>2*x,tex:"x²"},
+  cubic:{f:x=>x*x*x-x,d:x=>3*x*x-1,tex:"x³ − x"},
+  sin:{f:x=>Math.sin(x),d:x=>Math.cos(x),tex:"sin(x)"},
+  exp:{f:x=>Math.exp(x),d:x=>Math.exp(x),tex:"eˣ"}
+ };
+ const fmt=v=>Number.isFinite(v)?(Math.abs(v)<1e-10?"0":v.toFixed(4)):"—";
+ const ns="http://www.w3.org/2000/svg";
+ const el=(tag,attrs,parent)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n};
+ function render(){
+  const {f,d}=funcs[state.fn],a=state.a,h=state.h,b=a+h,fa=f(a),fb=f(b),sec=(fb-fa)/h,der=d(a),err=Math.abs(sec-der);
+  $("aOut").textContent=a.toFixed(2);$("hOut").textContent=h.toFixed(2);
+  $("secVal").textContent=fmt(sec);$("derVal").textContent=fmt(der);$("errVal").textContent=fmt(err);$("deltaVal").textContent=fmt(fb-fa);
+  $("calcLine").textContent=`(f(${b.toFixed(2)}) − f(${a.toFixed(2)})) / ${h.toFixed(2)} = ${fmt(sec)}. Производная в точке a: ${fmt(der)}.`;
+  $("status").textContent=err<0.05?"Наклоны почти совпадают":err<0.5?"Секущая приближается к касательной":"Уменьшай h";
+  const W=720,H=430,L=58,R=688,T=24,B=384;
+  let xmin=Math.min(-2.5,a-1,b+0.4),xmax=Math.max(3.2,b+0.8,a+1);
+  let ymin=Infinity,ymax=-Infinity;
+  for(let i=0;i<=160;i++){const x=xmin+(xmax-xmin)*i/160,y=f(x);if(Number.isFinite(y)){ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)}}
+  const pad=Math.max(1,(ymax-ymin)*.15);ymin-=pad;ymax+=pad;
+  const X=x=>L+(x-xmin)/(xmax-xmin)*(R-L),Y=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
+  const grid=$("grid"),axes=$("axes"),labels=$("labels"),marks=$("markers");
+  [grid,axes,labels,marks].forEach(n=>n.replaceChildren());
+  const xstep=(xmax-xmin)>7?2:1,ystep=Math.pow(10,Math.floor(Math.log10((ymax-ymin)/5)));
+  for(let x=Math.ceil(xmin/xstep)*xstep;x<=xmax;x+=xstep){el("line",{x1:X(x),y1:T,x2:X(x),y2:B,stroke:"#343941","stroke-width":1},grid);let t=el("text",{x:X(x),y:Math.min(B+22,405),"text-anchor":"middle",fill:"#a5adb8"},labels);t.textContent=x.toFixed(0)}
+  for(let y=Math.ceil(ymin/ystep)*ystep;y<=ymax;y+=ystep){el("line",{x1:L,y1:Y(y),x2:R,y2:Y(y),stroke:"#343941","stroke-width":1},grid);let t=el("text",{x:L-10,y:Y(y)+4,"text-anchor":"end",fill:"#a5adb8"},labels);t.textContent=Number(y.toPrecision(3))}
+  if(ymin<0&&ymax>0)el("line",{x1:L,y1:Y(0),x2:R,y2:Y(0),stroke:"#68717d","stroke-width":1.5},axes);
+  if(xmin<0&&xmax>0)el("line",{x1:X(0),y1:T,x2:X(0),y2:B,stroke:"#68717d","stroke-width":1.5},axes);
+  let path="";for(let i=0;i<=240;i++){const x=xmin+(xmax-xmin)*i/240,y=f(x);path+=(i?"L":"M")+X(x).toFixed(2)+" "+Y(y).toFixed(2)+" "}$("curve").setAttribute("d",path);
+  const tangent=x=>fa+der*(x-a),secant=x=>fa+sec*(x-a);
+  $("secant").setAttribute("d",`M ${X(xmin)} ${Y(secant(xmin))} L ${X(xmax)} ${Y(secant(xmax))}`);
+  $("tangent").setAttribute("d",`M ${X(xmin)} ${Y(tangent(xmin))} L ${X(xmax)} ${Y(tangent(xmax))}`);
+  const px=X(a),py=Y(fa),qx=X(b),qy=Y(fb);
+  el("line",{x1:px,y1:Y(0),x2:px,y2:py,stroke:"#f4ce58","stroke-width":2,"stroke-dasharray":"4 5"},marks);
+  el("line",{x1:px,y1:py,x2:qx,y2:py,stroke:"#f4ce58","stroke-width":2},marks);
+  el("line",{x1:qx,y1:py,x2:qx,y2:qy,stroke:"#f4ce58","stroke-width":2},marks);
+  el("circle",{cx:px,cy:py,r:7,fill:"#f4f5f6",stroke:"#202329","stroke-width":2},marks);
+  el("circle",{cx:qx,cy:qy,r:7,fill:"#ff8748",stroke:"#202329","stroke-width":2},marks);
+  const ta=el("text",{x:px,y:py-14,fill:"#ffad7e","font-size":14,"font-weight":700,"text-anchor":"middle"},marks);ta.textContent="a";
+  const tb=el("text",{x:qx,y:qy-14,fill:"#ffad7e","font-size":14,"font-weight":700,"text-anchor":"middle"},marks);tb.textContent="a + h";
+  const th=el("text",{x:(px+qx)/2,y:Math.min(B-8,py+23),fill:"#f4ce58","font-size":13,"text-anchor":"middle"},marks);th.textContent="h";
+ }
+ $("fn").addEventListener("change",e=>{state.fn=e.target.value;render()});
+ $("a").addEventListener("input",e=>{state.a=+e.target.value;render()});
+ $("h").addEventListener("input",e=>{state.h=+e.target.value;render()});
+ $("reset").addEventListener("click",()=>{state.fn="square";state.a=1;state.h=2;$("fn").value="square";$("a").value=1;$("h").value=2;render()});
+ render();
+})();
+</script>
+</body>
+</html>
